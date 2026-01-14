@@ -26,7 +26,7 @@ export default function Home() {
       {/* Breadcrumb */}
       <div className="bg-white px-3 py-2 border-b border-gray-200">
         <div className="flex items-center gap-1 text-xs text-gray-500">
-          <a href="/" className="hover:text-[#0086FF]">Home</a>
+          <a href="/" className="hover:text-[#0086FF]">Início</a>
           <ChevronRight className="w-3 h-3" />
           <a href="/" className="hover:text-[#0086FF]">Celulares e Smartphones</a>
           <ChevronRight className="w-3 h-3" />
