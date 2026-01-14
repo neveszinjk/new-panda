@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { CartItem } from "@/types";
-import { Check, MessageCircle, Phone, Shield, Sparkles } from "lucide-react";
+import { MessageCircle, Phone, Shield, Sparkles, ShoppingCart } from "lucide-react";
 
 /**
  * Página de Resultado - Pré-aprovação
@@ -135,7 +135,7 @@ export default function Result() {
           </div>
 
           {/* Next Steps */}
-          <div className="bg-blue-50 rounded-xl p-4">
+          <div className="bg-blue-50 rounded-xl p-4 mb-4">
             <div className="flex items-start gap-3">
               <MessageCircle className="w-6 h-6 text-[#0086FF] flex-shrink-0 mt-0.5" />
               <div>
@@ -147,38 +147,21 @@ export default function Result() {
               </div>
             </div>
           </div>
+
+          {/* CTA Button - Dentro do card, logo abaixo do próximo passo */}
+          <button
+            onClick={() => setShowPhoneModal(true)}
+            className="w-full py-4 magalu-btn-green rounded-xl font-bold text-lg flex items-center justify-center gap-2 shadow-lg"
+          >
+            <ShoppingCart className="w-5 h-5" />
+            Continuar compra
+          </button>
         </div>
       </div>
 
-      {/* Benefits */}
-      <div className="px-4 pb-4">
-        <div className="bg-white/10 rounded-xl p-4 space-y-2">
-          <div className="flex items-center gap-2 text-white">
-            <Check className="w-4 h-4" />
-            <span className="text-sm">Sem consulta ao SPC/SERASA</span>
-          </div>
-          <div className="flex items-center gap-2 text-white">
-            <Check className="w-4 h-4" />
-            <span className="text-sm">Crédito liberado para negativados</span>
-          </div>
-          <div className="flex items-center gap-2 text-white">
-            <Check className="w-4 h-4" />
-            <span className="text-sm">Sem necessidade de cartão de crédito</span>
-          </div>
-        </div>
-      </div>
-
-      {/* CTA Button */}
+      {/* Security Info */}
       <div className="px-4 pb-6">
-        <button
-          onClick={() => setShowPhoneModal(true)}
-          className="w-full py-4 bg-white text-[#00A650] rounded-xl font-bold text-lg flex items-center justify-center gap-2 shadow-lg hover:bg-gray-50 transition-colors"
-        >
-          <MessageCircle className="w-5 h-5" />
-          Falar com atendente
-        </button>
-        
-        <div className="flex items-center justify-center gap-2 mt-4 text-white/70">
+        <div className="flex items-center justify-center gap-2 text-white/70">
           <Shield className="w-4 h-4" />
           <span className="text-xs">Atendimento seguro e verificado</span>
         </div>
