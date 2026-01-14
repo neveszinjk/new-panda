@@ -1,3 +1,9 @@
+export interface ColorOption {
+  name: string;
+  image: string;
+  inStock: boolean;
+}
+
 export interface iPhone {
   id: string;
   model: string;
@@ -7,8 +13,7 @@ export interface iPhone {
   discountedPrice: number;
   discount: number;
   image: string;
-  colors: string[];
-  colorImages?: Record<string, string>; // Mapeamento cor -> imagem
+  colors: ColorOption[];
   specs: {
     display: string;
     processor: string;
@@ -23,4 +28,5 @@ export interface CartItem {
   id: string;
   quantity: number;
   installments: number;
+  color: string;
 }

@@ -1,5 +1,4 @@
 import { iPhone } from "@/types";
-import { productImages } from "./images";
 
 export const iphones: iPhone[] = [
   {
@@ -10,14 +9,13 @@ export const iphones: iPhone[] = [
     originalPrice: 7999,
     discountedPrice: 6399,
     discount: 20,
-    image: "/images/iphone-17-preto.jpg", // Imagem padrão: preto
-    colors: ["Preto", "Branco", "Azul", "Verde"],
-    colorImages: {
-      "Preto": "/images/iphone-17-preto.jpg",
-      "Branco": "/images/iphone-17-branco.jpg",
-      "Azul": "/images/iphone-17-azul.jpg",
-      "Verde": "/images/iphone-17-verde.jpg",
-    },
+    image: "/images/iphone-17-preto.jpg",
+    colors: [
+      { name: "Preto", image: "/images/iphone-17-preto.jpg", inStock: true },
+      { name: "Branco", image: "/images/iphone-17-branco.jpg", inStock: true },
+      { name: "Azul", image: "/images/iphone-17-azul.jpg", inStock: true },
+      { name: "Verde", image: "/images/iphone-17-verde.jpg", inStock: true },
+    ],
     specs: {
       display: "6.1\" Super Retina",
       processor: "A19",
@@ -35,8 +33,14 @@ export const iphones: iPhone[] = [
     originalPrice: 11499,
     discountedPrice: 9199,
     discount: 20,
-    image: productImages["iphone-17-pro"],
-    colors: ["Prateado", "Preto", "Ouro", "Laranja-Cósmico"],
+    image: "/images/iphone-17-pro-prateado.jpg",
+    colors: [
+      { name: "Prateado", image: "/images/iphone-17-pro-prateado.jpg", inStock: true },
+      { name: "Preto", image: "/images/iphone-17-pro.jpg", inStock: false },
+      { name: "Ouro", image: "/images/iphone-17-pro.jpg", inStock: false },
+      { name: "Laranja", image: "/images/iphone-17-pro-laranja.jpg", inStock: true },
+      { name: "Azul Intenso", image: "/images/iphone-17-pro-azul-intenso.jpg", inStock: true },
+    ],
     specs: {
       display: "6.3\" Super Retina XDR",
       processor: "A19 Pro",
@@ -54,8 +58,14 @@ export const iphones: iPhone[] = [
     originalPrice: 12499,
     discountedPrice: 9999,
     discount: 20,
-    image: productImages["iphone-17-pro-max"],
-    colors: ["Prateado", "Preto", "Ouro", "Azul-Intenso"],
+    image: "/images/iphone-17-pro-max-prateado.jpg",
+    colors: [
+      { name: "Prateado", image: "/images/iphone-17-pro-max-prateado.jpg", inStock: true },
+      { name: "Preto", image: "/images/iphone-17-pro-max-prateado.jpg", inStock: false },
+      { name: "Ouro", image: "/images/iphone-17-pro-max-prateado.jpg", inStock: false },
+      { name: "Laranja Cósmico", image: "/images/iphone-17-pro-max-laranja-cosmico.jpg", inStock: true },
+      { name: "Azul Intenso", image: "/images/iphone-17-pro-max-azul-intenso.jpg", inStock: true },
+    ],
     specs: {
       display: "6.9\" Super Retina XDR",
       processor: "A19 Pro",
@@ -73,8 +83,13 @@ export const iphones: iPhone[] = [
     originalPrice: 6799,
     discountedPrice: 5439,
     discount: 20,
-    image: productImages["iphone-16"],
-    colors: ["Preto", "Branco", "Rosa", "Azul"],
+    image: "/images/iphone-16-preto.jpg",
+    colors: [
+      { name: "Preto", image: "/images/iphone-16-preto.jpg", inStock: true },
+      { name: "Branco", image: "/images/iphone-16-branco.jpg", inStock: true },
+      { name: "Rosa", image: "/images/iphone-16-rosa.jpg", inStock: true },
+      { name: "Azul", image: "/images/iphone-16-azul.jpg", inStock: true },
+    ],
     specs: {
       display: "6.1\" Super Retina",
       processor: "A18",
@@ -92,8 +107,13 @@ export const iphones: iPhone[] = [
     originalPrice: 10499,
     discountedPrice: 8399,
     discount: 20,
-    image: productImages["iphone-16-pro-max"],
-    colors: ["Prateado", "Preto", "Ouro", "Bronze"],
+    image: "/images/iphone16promax-preto.jpg",
+    colors: [
+      { name: "Preto", image: "/images/iphone16promax-preto.jpg", inStock: true },
+      { name: "Prateado", image: "/images/iphone16promax-preto.jpg", inStock: false },
+      { name: "Ouro", image: "/images/iphone16promax-preto.jpg", inStock: false },
+      { name: "Bronze", image: "/images/iphone16promax-preto.jpg", inStock: false },
+    ],
     specs: {
       display: "6.9\" Super Retina XDR",
       processor: "A18 Pro",
@@ -111,8 +131,13 @@ export const iphones: iPhone[] = [
     originalPrice: 6499,
     discountedPrice: 5199,
     discount: 20,
-    image: productImages["iphone-15"],
-    colors: ["Preto", "Branco", "Rosa", "Amarelo"],
+    image: "/images/iphone-15-preto.jpg",
+    colors: [
+      { name: "Preto", image: "/images/iphone-15-preto.jpg", inStock: true },
+      { name: "Branco", image: "/images/iphone-15-branco.jpg", inStock: true },
+      { name: "Rosa", image: "/images/iphone-15-rosa.jpg", inStock: true },
+      { name: "Amarelo", image: "/images/iphone-15-amarelo.jpg", inStock: true },
+    ],
     specs: {
       display: "6.1\" Liquid Retina",
       processor: "A16 Bionic",
@@ -130,8 +155,13 @@ export const iphones: iPhone[] = [
     originalPrice: 5999,
     discountedPrice: 4799,
     discount: 20,
-    image: productImages["iphone-14"],
-    colors: ["Preto", "Branco", "Roxo", "Azul"],
+    image: "/images/iphone-14-preto.jpg",
+    colors: [
+      { name: "Preto", image: "/images/iphone-14-preto.jpg", inStock: true },
+      { name: "Branco", image: "/images/iphone-14-branco.jpeg", inStock: true },
+      { name: "Roxo", image: "/images/iphone-14-roxo.jpg", inStock: true },
+      { name: "Azul", image: "/images/iphone-14-azul.jpg", inStock: true },
+    ],
     specs: {
       display: "6.1\" Super Retina",
       processor: "A15 Bionic",

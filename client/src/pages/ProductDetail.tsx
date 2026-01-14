@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { iphones } from "@/data/products";
+import { ColorOption } from "@/types";
 import { ArrowLeft, Check, ChevronRight, Heart, Minus, Plus, Share2, ShoppingCart, Truck } from "lucide-react";
 
 /**
@@ -8,7 +9,7 @@ import { ArrowLeft, Check, ChevronRight, Heart, Minus, Plus, Share2, ShoppingCar
  * - Header com botão voltar
  * - Galeria de imagens
  * - Informações do produto
- * - Seletor de variantes
+ * - Seletor de variantes com indicação de esgotado
  * - Preços e parcelamento
  * - Botões de ação
  */
@@ -20,16 +21,19 @@ export default function ProductDetail() {
 
   const product = iphones.find((p) => p.id === productId);
   const [quantity, setQuantity] = useState(1);
-  const [selectedColor, setSelectedColor] = useState(product?.colors[0] || "");
+  
+  // Encontrar a primeira cor em estoque como padrão
+  const defaultColor = product?.colors.find(c => c.inStock) || product?.colors[0];
+  const [selectedColor, setSelectedColor] = useState<ColorOption | undefined>(defaultColor);
+  const [selectedInstallments, setSelectedInstallments] = useState(40);
 
   // Função para obter a imagem baseada na cor selecionada
   const getProductImage = () => {
-    if (product?.colorImages && selectedColor && product.colorImages[selectedColor]) {
-      return product.colorImages[selectedColor];
+    if (selectedColor?.image) {
+      return selectedColor.image;
     }
     return product?.image || "";
   };
-  const [selectedInstallments, setSelectedInstallments] = useState(40);
 
   if (!product) {
     return (
@@ -39,7 +43,7 @@ export default function ProductDetail() {
             Produto não encontrado
           </h1>
           <button
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/catalogo")}
             className="magalu-btn-green px-6 py-2 rounded-lg font-semibold"
           >
             Voltar
@@ -52,7 +56,9 @@ export default function ProductDetail() {
   // Calcular preços
   const pixPrice = Math.round(product.discountedPrice * 0.9);
   const installmentValue = Math.round((product.discountedPrice * quantity) / selectedInstallments);
-  const totalPrice = product.discountedPrice * quantity;
+
+  // Verificar se a cor selecionada está em estoque
+  const isSelectedColorInStock = selectedColor?.inStock ?? true;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -60,7 +66,7 @@ export default function ProductDetail() {
       <header className="sticky top-0 z-50 magalu-header">
         <div className="flex items-center justify-between px-3 py-3">
           <button
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/catalogo")}
             className="p-1 text-white"
           >
             <ArrowLeft className="w-6 h-6" />
@@ -92,7 +98,7 @@ export default function ProductDetail() {
 
           <img
             src={getProductImage()}
-            alt={`${product.displayName} - ${selectedColor}`}
+            alt={`${product.displayName} - ${selectedColor?.name || ""}`}
             className="w-full h-64 object-contain transition-all duration-300"
           />
 
@@ -151,19 +157,32 @@ export default function ProductDetail() {
 
           {/* Color Selector */}
           <div className="mb-4">
-            <p className="text-sm text-gray-600 mb-2">Cor <strong>{selectedColor}</strong></p>
+            <p className="text-sm text-gray-600 mb-2">
+              Cor <strong>{selectedColor?.name || ""}</strong>
+              {!isSelectedColorInStock && (
+                <span className="ml-2 text-red-500 text-xs font-semibold">(Esgotado)</span>
+              )}
+            </p>
             <div className="flex gap-2 flex-wrap">
               {product.colors.map((color) => (
                 <button
-                  key={color}
+                  key={color.name}
                   onClick={() => setSelectedColor(color)}
-                  className={`px-3 py-1.5 rounded-lg text-sm border ${
-                    selectedColor === color
+                  disabled={!color.inStock}
+                  className={`px-3 py-1.5 rounded-lg text-sm border relative ${
+                    selectedColor?.name === color.name
                       ? "border-[#0086FF] bg-blue-50 text-[#0086FF]"
-                      : "border-gray-300 text-gray-700"
+                      : color.inStock
+                        ? "border-gray-300 text-gray-700"
+                        : "border-gray-200 text-gray-400 bg-gray-100 cursor-not-allowed"
                   }`}
                 >
-                  {color}
+                  {color.name}
+                  {!color.inStock && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] px-1 rounded">
+                      Esgotado
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -250,11 +269,25 @@ export default function ProductDetail() {
 
       {/* Action Buttons */}
       <div className="bg-white mt-2 px-4 py-4 space-y-3">
-        <button className="w-full magalu-btn-green py-3 rounded-lg font-bold text-lg flex items-center justify-center gap-2">
+        <button 
+          disabled={!isSelectedColorInStock}
+          className={`w-full py-3 rounded-lg font-bold text-lg flex items-center justify-center gap-2 ${
+            isSelectedColorInStock 
+              ? "magalu-btn-green" 
+              : "bg-gray-300 text-gray-500 cursor-not-allowed"
+          }`}
+        >
           <ShoppingCart className="w-5 h-5" />
-          Comprar Parcelado
+          {isSelectedColorInStock ? "Comprar Parcelado" : "Cor Esgotada"}
         </button>
-        <button className="w-full bg-white border-2 border-[#00A650] text-[#00A650] py-3 rounded-lg font-bold text-lg">
+        <button 
+          disabled={!isSelectedColorInStock}
+          className={`w-full py-3 rounded-lg font-bold text-lg border-2 ${
+            isSelectedColorInStock 
+              ? "bg-white border-[#00A650] text-[#00A650]" 
+              : "bg-gray-100 border-gray-300 text-gray-400 cursor-not-allowed"
+          }`}
+        >
           Adicionar à sacola
         </button>
       </div>
