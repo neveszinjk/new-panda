@@ -7,6 +7,9 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Landing from "./pages/Landing";
 import Home from "./pages/Home";
 import ProductDetail from "./pages/ProductDetail";
+import Cart from "./pages/Cart";
+import Address from "./pages/Address";
+import CPF from "./pages/CPF";
 
 function Router() {
   return (
@@ -14,6 +17,9 @@ function Router() {
       <Route path="/" component={Landing} />
       <Route path="/catalogo" component={Home} />
       <Route path="/product/:id" component={ProductDetail} />
+      <Route path="/carrinho" component={Cart} />
+      <Route path="/endereco" component={Address} />
+      <Route path="/cpf" component={CPF} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

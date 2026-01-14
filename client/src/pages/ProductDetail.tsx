@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, useParams } from "wouter";
-import { iphones } from "@/data/products";
+import { iphones, calculatePriceByStorage } from "@/data/products";
 import { ColorOption } from "@/types";
 import { ArrowLeft, Check, ChevronRight, Heart, Minus, Plus, Share2, ShoppingCart, Truck } from "lucide-react";
 
@@ -10,8 +10,8 @@ import { ArrowLeft, Check, ChevronRight, Heart, Minus, Plus, Share2, ShoppingCar
  * - Galeria de imagens
  * - Informações do produto
  * - Seletor de variantes com indicação de esgotado
- * - Preços e parcelamento
- * - Botões de ação
+ * - Preços dinâmicos por armazenamento
+ * - Botão Comprar que leva ao carrinho
  */
 
 export default function ProductDetail() {
@@ -25,7 +25,9 @@ export default function ProductDetail() {
   // Encontrar a primeira cor em estoque como padrão
   const defaultColor = product?.colors.find(c => c.inStock) || product?.colors[0];
   const [selectedColor, setSelectedColor] = useState<ColorOption | undefined>(defaultColor);
-  const [selectedInstallments, setSelectedInstallments] = useState(40);
+  
+  // 256GB pré-selecionado como padrão
+  const [selectedStorage, setSelectedStorage] = useState("256GB");
 
   // Função para obter a imagem baseada na cor selecionada
   const getProductImage = () => {
@@ -53,12 +55,32 @@ export default function ProductDetail() {
     );
   }
 
-  // Calcular preços
-  const pixPrice = Math.round(product.discountedPrice * 0.9);
-  const installmentValue = Math.round((product.discountedPrice * quantity) / selectedInstallments);
+  // Calcular preços baseado no armazenamento selecionado
+  const currentPrice = calculatePriceByStorage(product.basePrice, selectedStorage);
+  const pixPrice = Math.round(currentPrice * 0.9);
+  const installmentValue = Math.round((currentPrice * quantity) / 40);
 
   // Verificar se a cor selecionada está em estoque
   const isSelectedColorInStock = selectedColor?.inStock ?? true;
+
+  // Função para ir ao carrinho
+  const handleBuy = () => {
+    if (!isSelectedColorInStock) return;
+    
+    // Salvar dados do produto no localStorage para o carrinho
+    const cartItem = {
+      productId: product.id,
+      productName: `${product.displayName} ${selectedStorage}`,
+      color: selectedColor?.name || "",
+      storage: selectedStorage,
+      quantity: quantity,
+      price: currentPrice,
+      image: getProductImage(),
+    };
+    
+    localStorage.setItem("cartItem", JSON.stringify(cartItem));
+    navigate("/carrinho");
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -133,18 +155,19 @@ export default function ProductDetail() {
 
           {/* Product Name */}
           <h1 className="text-lg font-bold text-gray-800 mb-3">
-            Apple {product.displayName} {product.storage} {product.specs.camera} iOS 5G
+            Apple {product.displayName} {selectedStorage} {product.specs.camera} iOS 5G
           </h1>
 
-          {/* Storage Selector */}
+          {/* Storage Selector - 256GB pré-selecionado */}
           <div className="mb-4">
-            <p className="text-sm text-gray-600 mb-2">Armazenamento interno <strong>{product.storage}</strong></p>
+            <p className="text-sm text-gray-600 mb-2">Armazenamento interno <strong>{selectedStorage}</strong></p>
             <div className="flex gap-2">
               {["128GB", "256GB", "512GB"].map((storage) => (
                 <button
                   key={storage}
+                  onClick={() => setSelectedStorage(storage)}
                   className={`px-4 py-2 rounded-lg text-sm font-medium border ${
-                    product.storage === storage
+                    selectedStorage === storage
                       ? "border-[#0086FF] bg-[#0086FF] text-white"
                       : "border-gray-300 text-gray-700"
                   }`}
@@ -204,41 +227,25 @@ export default function ProductDetail() {
 
         {/* Discount Badge */}
         <div className="inline-block magalu-badge-discount text-xs font-bold px-2 py-1 rounded mb-2">
-          10% OFF no PIX
+          {product.discount}% OFF
+        </div>
+
+        {/* Current Price */}
+        <div className="flex items-baseline gap-1 mb-2">
+          <span className="text-3xl font-bold magalu-price-green">
+            R$ {currentPrice.toLocaleString("pt-BR")}
+          </span>
         </div>
 
         {/* PIX Price */}
-        <div className="flex items-baseline gap-1 mb-2">
-          <span className="text-3xl font-bold magalu-price-green">
-            R$ {pixPrice.toLocaleString("pt-BR")}
-          </span>
-          <span className="text-lg magalu-price-green">no Pix</span>
-        </div>
+        <p className="text-sm text-gray-600 mb-1">
+          ou <span className="magalu-price-green font-semibold">R$ {pixPrice.toLocaleString("pt-BR")}</span> no Pix (10% de desconto)
+        </p>
 
         {/* Installment Info */}
         <p className="text-sm text-gray-600 mb-1">
-          ou R$ {product.discountedPrice.toLocaleString("pt-BR")} em {selectedInstallments}x de R$ {installmentValue.toLocaleString("pt-BR")} sem juros
+          Em até 40x de R$ {installmentValue.toLocaleString("pt-BR")} sem juros
         </p>
-
-        {/* Parcelamento Selector */}
-        <div className="mt-4">
-          <p className="text-sm text-gray-600 mb-2 font-medium">Escolha o parcelamento:</p>
-          <div className="grid grid-cols-4 gap-2">
-            {[3, 6, 12, 21, 24, 36, 40].map((installments) => (
-              <button
-                key={installments}
-                onClick={() => setSelectedInstallments(installments)}
-                className={`py-2 px-2 rounded-lg text-sm font-semibold border ${
-                  selectedInstallments === installments
-                    ? "border-[#0086FF] bg-[#0086FF] text-white"
-                    : "border-gray-300 text-gray-700"
-                }`}
-              >
-                {installments}x
-              </button>
-            ))}
-          </div>
-        </div>
 
         {/* Quantity Selector */}
         <div className="mt-4 flex items-center gap-4">
@@ -267,9 +274,10 @@ export default function ProductDetail() {
         </button>
       </div>
 
-      {/* Action Buttons */}
-      <div className="bg-white mt-2 px-4 py-4 space-y-3">
+      {/* Action Button - Apenas Comprar */}
+      <div className="bg-white mt-2 px-4 py-4">
         <button 
+          onClick={handleBuy}
           disabled={!isSelectedColorInStock}
           className={`w-full py-3 rounded-lg font-bold text-lg flex items-center justify-center gap-2 ${
             isSelectedColorInStock 
@@ -278,17 +286,7 @@ export default function ProductDetail() {
           }`}
         >
           <ShoppingCart className="w-5 h-5" />
-          {isSelectedColorInStock ? "Comprar Parcelado" : "Cor Esgotada"}
-        </button>
-        <button 
-          disabled={!isSelectedColorInStock}
-          className={`w-full py-3 rounded-lg font-bold text-lg border-2 ${
-            isSelectedColorInStock 
-              ? "bg-white border-[#00A650] text-[#00A650]" 
-              : "bg-gray-100 border-gray-300 text-gray-400 cursor-not-allowed"
-          }`}
-        >
-          Adicionar à sacola
+          {isSelectedColorInStock ? "Comprar" : "Cor Esgotada"}
         </button>
       </div>
 
@@ -352,7 +350,7 @@ export default function ProductDetail() {
           </div>
           <div className="flex justify-between py-2 border-b border-gray-100">
             <span className="text-sm text-gray-600">Armazenamento</span>
-            <span className="text-sm font-medium text-gray-800">{product.storage}</span>
+            <span className="text-sm font-medium text-gray-800">{selectedStorage}</span>
           </div>
         </div>
       </div>
