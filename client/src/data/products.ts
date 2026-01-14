@@ -10,8 +10,14 @@ export const iphones: iPhone[] = [
     originalPrice: 7999,
     discountedPrice: 6399,
     discount: 20,
-    image: productImages["iphone-17"],
+    image: "/images/iphone-17-preto.jpg", // Imagem padrão: preto
     colors: ["Preto", "Branco", "Azul", "Verde"],
+    colorImages: {
+      "Preto": "/images/iphone-17-preto.jpg",
+      "Branco": "/images/iphone-17-branco.jpg",
+      "Azul": "/images/iphone-17-azul.jpg",
+      "Verde": "/images/iphone-17-verde.jpg",
+    },
     specs: {
       display: "6.1\" Super Retina",
       processor: "A19",

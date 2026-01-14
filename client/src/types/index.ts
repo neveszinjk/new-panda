@@ -8,6 +8,7 @@ export interface iPhone {
   discount: number;
   image: string;
   colors: string[];
+  colorImages?: Record<string, string>; // Mapeamento cor -> imagem
   specs: {
     display: string;
     processor: string;

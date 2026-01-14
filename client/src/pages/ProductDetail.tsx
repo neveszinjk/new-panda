@@ -21,6 +21,14 @@ export default function ProductDetail() {
   const product = iphones.find((p) => p.id === productId);
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState(product?.colors[0] || "");
+
+  // Função para obter a imagem baseada na cor selecionada
+  const getProductImage = () => {
+    if (product?.colorImages && selectedColor && product.colorImages[selectedColor]) {
+      return product.colorImages[selectedColor];
+    }
+    return product?.image || "";
+  };
   const [selectedInstallments, setSelectedInstallments] = useState(40);
 
   if (!product) {
@@ -83,9 +91,9 @@ export default function ProductDetail() {
           </div>
 
           <img
-            src={product.image}
-            alt={product.displayName}
-            className="w-full h-64 object-contain"
+            src={getProductImage()}
+            alt={`${product.displayName} - ${selectedColor}`}
+            className="w-full h-64 object-contain transition-all duration-300"
           />
 
           {/* Image Dots */}
