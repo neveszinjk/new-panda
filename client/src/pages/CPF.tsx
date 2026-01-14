@@ -1,20 +1,20 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { CartItem } from "@/types";
-import { ArrowLeft, Shield, Check, Store, Clock, AlertCircle } from "lucide-react";
+import { ArrowLeft, Shield, Check, Store, AlertCircle } from "lucide-react";
 
 /**
  * Página de Solicitação de CPF
  * - Para parcelamento direto com a loja
  * - Informa sobre o programa exclusivo
  * - Solicita CPF do usuário
+ * - Redireciona para análise de crédito
  */
 
 export default function CPF() {
   const [, navigate] = useLocation();
   const [cpf, setCpf] = useState("");
   const [cartItem, setCartItem] = useState<CartItem | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const savedItem = localStorage.getItem("cartItem");
@@ -41,23 +41,15 @@ export default function CPF() {
 
   const isCPFValid = cpf.replace(/\D/g, "").length === 11;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isCPFValid) return;
 
-    setIsLoading(true);
-    
-    // Simular análise de crédito
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
     // Salvar CPF no localStorage
     localStorage.setItem("userCPF", cpf);
     
-    setIsLoading(false);
-    
-    // Por enquanto, mostrar mensagem de sucesso
-    alert("CPF enviado com sucesso! Em breve entraremos em contato para finalizar sua compra parcelada.");
-    navigate("/");
+    // Redirecionar para página de análise de crédito
+    navigate("/analise");
   };
 
   const installmentValue = cartItem ? Math.round(cartItem.price / 40) : 0;
@@ -187,28 +179,21 @@ export default function CPF() {
         <div className="mt-6">
           <button
             type="submit"
-            disabled={!isCPFValid || isLoading}
+            disabled={!isCPFValid}
             className={`w-full py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 ${
-              isCPFValid && !isLoading
+              isCPFValid
                 ? "magalu-btn-green"
                 : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
           >
-            {isLoading ? (
-              <>
-                <Clock className="w-5 h-5 animate-spin" />
-                Analisando...
-              </>
-            ) : (
-              "Enviar para análise"
-            )}
+            Enviar para análise
           </button>
         </div>
 
         {/* Process Info */}
         <div className="mt-6 text-center">
           <p className="text-xs text-gray-500">
-            Após a análise, entraremos em contato em até 24h pelo WhatsApp
+            A análise é instantânea e você receberá o resultado em segundos
           </p>
         </div>
       </form>

@@ -10,6 +10,10 @@ import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import Address from "./pages/Address";
 import CPF from "./pages/CPF";
+import CreditAnalysis from "./pages/CreditAnalysis";
+import Result from "./pages/Result";
+import WaitingAgent from "./pages/WaitingAgent";
+import Chat from "./pages/Chat";
 
 function Router() {
   return (
@@ -20,6 +24,10 @@ function Router() {
       <Route path="/carrinho" component={Cart} />
       <Route path="/endereco" component={Address} />
       <Route path="/cpf" component={CPF} />
+      <Route path="/analise" component={CreditAnalysis} />
+      <Route path="/resultado" component={Result} />
+      <Route path="/aguardando" component={WaitingAgent} />
+      <Route path="/chat" component={Chat} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

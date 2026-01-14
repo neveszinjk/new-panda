@@ -1,15 +1,14 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { CartItem } from "@/types";
-import { ArrowLeft, CreditCard, Store, Banknote, Check, Shield, Clock } from "lucide-react";
+import { ArrowLeft, Store, Banknote, Check, Shield } from "lucide-react";
 
 /**
  * Página de Carrinho - Opções de Pagamento
  * - Resumo do produto selecionado
- * - 3 opções de pagamento:
+ * - 2 opções de pagamento:
  *   1. Pagar à vista (PIX) → vai para cadastro de endereço
- *   2. Pagar parcelado com Cartão → (a definir)
- *   3. Pagar parcelado direto com a loja → solicita CPF
+ *   2. Pagar parcelado direto com a loja → solicita CPF
  */
 
 export default function Cart() {
@@ -53,10 +52,6 @@ export default function Cart() {
     if (selectedPayment === "pix") {
       // Salvar método de pagamento e ir para cadastro de endereço
       localStorage.setItem("paymentMethod", "pix");
-      navigate("/endereco");
-    } else if (selectedPayment === "card") {
-      // Salvar método de pagamento e ir para cadastro de endereço
-      localStorage.setItem("paymentMethod", "card");
       navigate("/endereco");
     } else if (selectedPayment === "store") {
       // Ir para página de solicitação de CPF
@@ -154,44 +149,7 @@ export default function Cart() {
           </div>
         </button>
 
-        {/* Opção 2: Pagar parcelado com Cartão */}
-        <button
-          onClick={() => handlePaymentSelect("card")}
-          className={`w-full p-4 rounded-xl border-2 text-left transition-all ${
-            selectedPayment === "card"
-              ? "border-[#0086FF] bg-blue-50"
-              : "border-gray-200 bg-white"
-          }`}
-        >
-          <div className="flex items-start gap-3">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-              selectedPayment === "card" ? "bg-[#0086FF]" : "bg-gray-100"
-            }`}>
-              <CreditCard className={`w-5 h-5 ${
-                selectedPayment === "card" ? "text-white" : "text-gray-600"
-              }`} />
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-gray-800">Pagar parcelado com Cartão</h3>
-                {selectedPayment === "card" && (
-                  <Check className="w-5 h-5 text-[#0086FF]" />
-                )}
-              </div>
-              <p className="text-sm text-gray-600 mt-1">
-                Cartão de crédito em até 12x
-              </p>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-xl font-bold text-gray-800">
-                  12x de R$ {Math.round((cartItem.price * cartItem.quantity) / 12).toLocaleString("pt-BR")}
-                </span>
-                <span className="text-sm text-gray-500">sem juros</span>
-              </div>
-            </div>
-          </div>
-        </button>
-
-        {/* Opção 3: Pagar parcelado direto com a loja */}
+        {/* Opção 2: Pagar parcelado direto com a loja */}
         <button
           onClick={() => handlePaymentSelect("store")}
           className={`w-full p-4 rounded-xl border-2 text-left transition-all ${
