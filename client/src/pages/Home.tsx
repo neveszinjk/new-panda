@@ -1,224 +1,128 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import MagaluHeader from "@/components/MagaluHeader";
+import ProductCard from "@/components/ProductCard";
 import { iphones } from "@/data/products";
-import { ShoppingCart, Search } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 /**
- * Design: Minimalismo Corporativo Moderno
- * - Azul primário (#0066FF) como destaque
- * - Tipografia Poppins para títulos, Inter para corpo
- * - Cards com sombra sutil, grid responsivo
- * - Hero section com imagem gerada
+ * Página Home - Layout Magazine Luiza Mobile
+ * - Header azul com logo e busca
+ * - Breadcrumb
+ * - Título da categoria
+ * - Grid de produtos 2 colunas
  */
 
 export default function Home() {
-  const [, navigate] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredIphones = iphones.filter((iphone) =>
     iphone.displayName.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleProductClick = (id: string) => {
-    navigate(`/product/${id}`);
-  };
-
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-white border-b border-border shadow-sm">
-        <div className="container flex items-center justify-between h-16">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-lg">i</span>
-            </div>
-            <h1 className="text-xl font-bold text-foreground" style={{ fontFamily: "Poppins" }}>
-              iPhone Store
-            </h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-secondary rounded-lg transition-colors">
-              <ShoppingCart className="w-5 h-5 text-foreground" />
+    <div className="min-h-screen bg-gray-50">
+      <MagaluHeader />
+
+      {/* Breadcrumb */}
+      <div className="bg-white px-3 py-2 border-b border-gray-200">
+        <div className="flex items-center gap-1 text-xs text-gray-500">
+          <a href="/" className="hover:text-[#0086FF]">Home</a>
+          <ChevronRight className="w-3 h-3" />
+          <a href="/" className="hover:text-[#0086FF]">Celulares e Smartphones</a>
+          <ChevronRight className="w-3 h-3" />
+          <span className="text-gray-800 font-medium">iPhone</span>
+        </div>
+      </div>
+
+      {/* Category Title */}
+      <div className="bg-white px-3 py-4 border-b border-gray-200">
+        <h1 className="text-2xl font-bold text-gray-800">iPhone</h1>
+        <p className="text-sm text-gray-500 mt-1">
+          {filteredIphones.length} produtos encontrados
+        </p>
+      </div>
+
+      {/* Category Filter Pills */}
+      <div className="bg-white px-3 py-3 border-b border-gray-200 overflow-x-auto">
+        <div className="flex gap-2 min-w-max">
+          {["iPhone 17", "iPhone 17 Pro", "iPhone 17 Pro Max", "iPhone 16", "iPhone 16 Pro Max", "iPhone 15", "iPhone 14"].map((category) => (
+            <button
+              key={category}
+              onClick={() => setSearchTerm(category.replace("iPhone ", ""))}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                searchTerm && category.toLowerCase().includes(searchTerm.toLowerCase())
+                  ? "bg-[#0086FF] text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+            >
+              {category}
             </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-white to-secondary overflow-hidden">
-        <div className="container py-12 md:py-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div className="space-y-6">
-              <div>
-                <h2
-                  className="text-4xl md:text-5xl font-bold text-foreground mb-4"
-                  style={{ fontFamily: "Poppins" }}
-                >
-                  Até 40x <span className="text-primary">Parcelado</span>
-                </h2>
-                <p className="text-lg text-secondary-foreground" style={{ fontFamily: "Inter" }}>
-                  Compre seu iPhone com as melhores condições de parcelamento. Sem juros e com
-                  desconto exclusivo de 20%.
-                </p>
-              </div>
-              <Button
-                size="lg"
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
-                onClick={() => {
-                  const element = document.getElementById("products");
-                  element?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                Ver Modelos
-              </Button>
-            </div>
-            <div className="hidden md:flex justify-center">
-              <img
-                src="/images/promotional-banner.png"
-                alt="iPhone Promocional"
-                className="w-full max-w-md h-auto"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Search Section */}
-      <section className="bg-white border-b border-border">
-        <div className="container py-6">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Buscar modelo..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary transition-all"
-              style={{ fontFamily: "Inter" }}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Products Grid */}
-      <section id="products" className="bg-background py-12 md:py-16">
-        <div className="container">
-          <h2
-            className="text-3xl font-bold text-foreground mb-2"
-            style={{ fontFamily: "Poppins" }}
-          >
-            Nossos Modelos
-          </h2>
-          <p className="text-secondary-foreground mb-8" style={{ fontFamily: "Inter" }}>
-            Escolha entre os últimos modelos de iPhone com desconto de 20%
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredIphones.map((iphone) => (
-              <Card
-                key={iphone.id}
-                className="overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer group"
-                onClick={() => handleProductClick(iphone.id)}
-              >
-                {/* Product Image */}
-                <div className="relative bg-secondary h-64 flex items-center justify-center overflow-hidden">
-                  <img
-                    src={iphone.image}
-                    alt={iphone.displayName}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  {/* Discount Badge */}
-                  <div className="absolute top-4 right-4 bg-accent text-accent-foreground px-3 py-1 rounded-full text-sm font-semibold">
-                    -{iphone.discount}%
-                  </div>
-                </div>
-
-                {/* Product Info */}
-                <div className="p-6 space-y-4">
-                  <div>
-                    <h3
-                      className="text-lg font-semibold text-foreground"
-                      style={{ fontFamily: "Poppins" }}
-                    >
-                      {iphone.displayName}
-                    </h3>
-                    <p className="text-sm text-muted-foreground" style={{ fontFamily: "Inter" }}>
-                      {iphone.storage}
-                    </p>
-                  </div>
-
-                  {/* Prices */}
-                  <div className="space-y-1">
-                    <div className="flex items-baseline gap-2">
-                      <span
-                        className="text-2xl font-bold text-primary"
-                        style={{ fontFamily: "Poppins" }}
-                      >
-                        R$ {iphone.discountedPrice.toLocaleString("pt-BR")}
-                      </span>
-                      <span className="text-sm text-muted-foreground line-through">
-                        R$ {iphone.originalPrice.toLocaleString("pt-BR")}
-                      </span>
-                    </div>
-                    <p className="text-xs text-secondary-foreground" style={{ fontFamily: "Inter" }}>
-                      ou {iphone.maxInstallments}x de R$ {iphone.installmentPrice.toLocaleString(
-                        "pt-BR"
-                      )}
-                    </p>
-                  </div>
-
-                  {/* CTA Button */}
-                  <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
-                    Ver Detalhes
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          {filteredIphones.length === 0 && (
-            <div className="text-center py-12">
-              <p className="text-lg text-muted-foreground" style={{ fontFamily: "Inter" }}>
-                Nenhum modelo encontrado
-              </p>
-            </div>
+          ))}
+          {searchTerm && (
+            <button
+              onClick={() => setSearchTerm("")}
+              className="px-3 py-1.5 rounded-full text-sm font-medium bg-red-100 text-red-600 hover:bg-red-200"
+            >
+              Limpar
+            </button>
           )}
         </div>
-      </section>
+      </div>
+
+      {/* Sort Bar */}
+      <div className="bg-white px-3 py-2 border-b border-gray-200 flex items-center justify-between">
+        <span className="text-sm text-gray-600">Ordenar por</span>
+        <select className="text-sm text-gray-800 font-medium bg-transparent border-none focus:outline-none">
+          <option>Relevância</option>
+          <option>Menor preço</option>
+          <option>Maior preço</option>
+          <option>Mais vendidos</option>
+        </select>
+      </div>
+
+      {/* Products Grid */}
+      <div className="p-3">
+        <div className="grid grid-cols-2 gap-2">
+          {filteredIphones.map((iphone) => (
+            <ProductCard key={iphone.id} product={iphone} />
+          ))}
+        </div>
+
+        {filteredIphones.length === 0 && (
+          <div className="text-center py-12 bg-white rounded-lg">
+            <p className="text-gray-500">Nenhum produto encontrado</p>
+            <button
+              onClick={() => setSearchTerm("")}
+              className="mt-2 text-[#0086FF] font-medium"
+            >
+              Ver todos os produtos
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Footer */}
-      <footer className="bg-foreground text-primary-foreground py-8 border-t border-border">
-        <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+      <footer className="bg-gray-800 text-white mt-8">
+        <div className="px-4 py-6">
+          <div className="flex items-center gap-2 mb-4">
+            <svg viewBox="0 0 120 32" className="h-6 w-auto" fill="white">
+              <text x="0" y="22" fontSize="16" fontWeight="800" fill="white">magalu</text>
+            </svg>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <h4 className="font-semibold mb-4" style={{ fontFamily: "Poppins" }}>
-                Sobre
-              </h4>
-              <p className="text-sm opacity-90" style={{ fontFamily: "Inter" }}>
-                A melhor loja de iPhones com parcelamento flexível e descontos exclusivos.
-              </p>
+              <h4 className="font-semibold mb-2">Atendimento</h4>
+              <p className="text-gray-400">Segunda a sexta: 9h às 18h</p>
             </div>
             <div>
-              <h4 className="font-semibold mb-4" style={{ fontFamily: "Poppins" }}>
-                Atendimento
-              </h4>
-              <p className="text-sm opacity-90" style={{ fontFamily: "Inter" }}>
-                Segunda a sexta: 9h às 18h
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4" style={{ fontFamily: "Poppins" }}>
-                Contato
-              </h4>
-              <p className="text-sm opacity-90" style={{ fontFamily: "Inter" }}>
-                contato@iphonestore.com
-              </p>
+              <h4 className="font-semibold mb-2">Contato</h4>
+              <p className="text-gray-400">contato@magalu.com.br</p>
             </div>
           </div>
-          <div className="border-t border-primary-foreground/20 pt-8 text-center text-sm opacity-75">
-            <p>© 2026 iPhone Store. Todos os direitos reservados.</p>
+
+          <div className="border-t border-gray-700 mt-6 pt-4 text-center text-xs text-gray-400">
+            <p>© 2026 Magazine Luiza. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>
