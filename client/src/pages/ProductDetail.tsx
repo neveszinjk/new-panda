@@ -242,34 +242,6 @@ export default function ProductDetail() {
           ou <span className="magalu-price-green font-semibold">R$ {pixPrice.toLocaleString("pt-BR")}</span> no Pix (10% de desconto)
         </p>
 
-        {/* Entrada Mínima */}
-        <div className="bg-blue-50 rounded-lg p-3 my-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-semibold text-gray-800">Entrada mínima:</span>
-            <span className="text-lg font-bold text-[#0086FF]">R$ 129,90</span>
-          </div>
-          
-          {/* Régua de porcentagem */}
-          {(() => {
-            const entradaMinima = 129.90;
-            const porcentagem = Math.ceil((entradaMinima / currentPrice) * 100);
-            return (
-              <div>
-                <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
-                  <span>Porcentagem do valor total</span>
-                  <span className="font-semibold text-[#00A650]">{porcentagem}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2.5">
-                  <div 
-                    className="bg-gradient-to-r from-[#00A650] to-[#00C853] h-2.5 rounded-full transition-all duration-300" 
-                    style={{ width: `${Math.min(porcentagem, 100)}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })()}
-        </div>
-
         {/* Installment Info */}
         <p className="text-sm text-gray-600 mb-1">
           Em até 40x de R$ {installmentValue.toLocaleString("pt-BR")} sem juros

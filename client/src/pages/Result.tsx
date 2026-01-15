@@ -121,6 +121,34 @@ export default function Result() {
             </div>
           </div>
 
+          {/* Entrada Mínima */}
+          <div className="bg-blue-50 rounded-lg p-3 mb-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-semibold text-gray-800">Entrada mínima:</span>
+              <span className="text-lg font-bold text-[#0086FF]">R$ 129,90</span>
+            </div>
+            
+            {/* Régua de porcentagem */}
+            {(() => {
+              const entradaMinima = 129.90;
+              const porcentagem = Math.ceil((entradaMinima / cartItem.price) * 100);
+              return (
+                <div>
+                  <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+                    <span>Porcentagem do valor total</span>
+                    <span className="font-semibold text-[#00A650]">{porcentagem}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2.5">
+                    <div 
+                      className="bg-gradient-to-r from-[#00A650] to-[#00C853] h-2.5 rounded-full transition-all duration-300" 
+                      style={{ width: `${Math.min(porcentagem, 100)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
           {/* Price Info */}
           <div className="text-center mb-4 pb-4 border-b border-gray-100">
             <p className="text-sm text-gray-500 mb-1">Valor do parcelamento</p>
