@@ -83,20 +83,17 @@ export default function Result() {
       {/* Success Header */}
       <div className="px-4 pt-10 pb-6 text-center text-white">
         {/* Magalu Logo */}
-        <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg p-2">
+        <div className="w-32 h-20 mx-auto mb-4">
           <img 
-            src="/images/magalu-logo.svg" 
+            src="/images/magalu-logo.png" 
             alt="Magazine Luiza" 
-            className="w-16 h-16 object-contain"
+            className="w-full h-full object-contain"
           />
         </div>
 
         <h1 className="text-2xl font-bold mb-2">
           Parabéns! Seu parcelamento está pré-aprovado!
         </h1>
-        <p className="text-sm opacity-90">
-          Parceria exclusiva Magazine Luiza + Apple
-        </p>
       </div>
 
       {/* User Info Card */}
