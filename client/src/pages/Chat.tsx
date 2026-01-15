@@ -7,6 +7,7 @@ import { CartItem } from "@/types";
  * Página de Chat - Placeholder para Typebot
  * - Espaço reservado para integração do Typebot
  * - Header com informações do atendimento
+ * - Foto da atendente Julia Silva
  */
 
 interface CPFData {
@@ -44,26 +45,21 @@ export default function Chat() {
             <ArrowLeft className="w-6 h-6" />
           </button>
           <div className="ml-3 flex items-center gap-3">
-            <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
-              <MessageCircle className="w-5 h-5 text-[#0086FF]" />
+            {/* Foto da atendente */}
+            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white">
+              <img 
+                src="/images/atendente-julia.jpg" 
+                alt="Julia Silva - Atendente" 
+                className="w-full h-full object-cover"
+              />
             </div>
             <div>
-              <h1 className="text-sm font-bold text-white">Atendimento Magalu</h1>
+              <h1 className="text-sm font-bold text-white">Julia Silva - Atendente</h1>
               <p className="text-xs text-white/80">Online agora</p>
             </div>
           </div>
         </div>
       </header>
-
-      {/* Chat Info Banner */}
-      <div className="bg-white px-4 py-3 border-b border-gray-200">
-        <div className="flex items-center gap-2">
-          <Shield className="w-4 h-4 text-[#00A650]" />
-          <p className="text-xs text-gray-600">
-            Atendimento seguro e verificado pela Magazine Luiza
-          </p>
-        </div>
-      </div>
 
       {/* User Info */}
       {cpfData && cartItem && (
@@ -97,8 +93,14 @@ export default function Chat() {
 
       {/* Footer */}
       <div className="bg-white border-t border-gray-200 px-4 py-3">
+        <div className="flex items-center justify-center gap-2 mb-1">
+          <Shield className="w-4 h-4 text-[#00A650]" />
+          <p className="text-xs text-gray-600">
+            Atendimento seguro e verificado pela Magazine Luiza
+          </p>
+        </div>
         <p className="text-xs text-center text-gray-500">
-          Powered by Magazine Luiza
+          Feito por Magazine Luiza
         </p>
       </div>
     </div>

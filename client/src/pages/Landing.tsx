@@ -21,10 +21,12 @@ export default function Landing() {
     <div className="min-h-screen bg-white">
       {/* Header */}
       <header className="magalu-header py-4 px-4">
-        <div className="flex items-center justify-center">
-          <svg viewBox="0 0 120 32" className="h-8 w-auto" fill="white">
-            <text x="0" y="24" fontSize="20" fontWeight="800" fill="white">magalu</text>
-          </svg>
+        <div className="flex items-center justify-center w-full">
+          <img 
+            src="/images/magalu-logo.svg" 
+            alt="Magazine Luiza" 
+            className="h-8 w-auto"
+          />
         </div>
       </header>
 
@@ -33,7 +35,6 @@ export default function Landing() {
         {/* Apple + Magalu Partnership Badge */}
         <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
           <span className="text-sm font-semibold">Parceria Oficial</span>
-          <span className="text-lg">🍎</span>
           <span className="text-sm font-semibold">Apple + Magalu</span>
         </div>
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { CartItem } from "@/types";
-import { MessageCircle, Phone, Shield, Sparkles, ShoppingCart } from "lucide-react";
+import { MessageCircle, Phone, Shield, ShoppingCart } from "lucide-react";
 
 /**
  * Página de Resultado - Pré-aprovação
@@ -82,9 +82,13 @@ export default function Result() {
     <div className="min-h-screen bg-gradient-to-br from-[#00A650] to-[#008040]">
       {/* Success Header */}
       <div className="px-4 pt-10 pb-6 text-center text-white">
-        {/* Success Icon */}
-        <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-          <Sparkles className="w-10 h-10 text-[#00A650]" />
+        {/* Magalu Logo */}
+        <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg p-2">
+          <img 
+            src="/images/magalu-logo.svg" 
+            alt="Magazine Luiza" 
+            className="w-16 h-16 object-contain"
+          />
         </div>
 
         <h1 className="text-2xl font-bold mb-2">
