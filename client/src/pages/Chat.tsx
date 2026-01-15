@@ -1,14 +1,14 @@
-import { useEffect, useState } from "react";
-import { ArrowLeft, MessageCircle, Shield } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { ArrowLeft, Shield } from "lucide-react";
 import { useLocation, useSearch } from "wouter";
 import { CartItem } from "@/types";
 
 /**
- * Página de Chat - Placeholder para Typebot
- * - Espaço reservado para integração do Typebot
+ * Página de Chat - Integração com Typebot
+ * - Embed do Typebot para atendimento automatizado
  * - Header com informações do atendimento
  * - Foto da atendente Julia Silva
- * - Recebe UTMs: cpf, iphone, parcela
+ * - Recebe UTMs: cpf, iphone, parcela (mantidos na URL para o Typebot)
  */
 
 interface CPFData {
@@ -17,17 +17,28 @@ interface CPFData {
   [key: string]: unknown;
 }
 
+declare global {
+  interface Window {
+    Typebot: {
+      initStandard: (config: {
+        typebot: string;
+        apiHost: string;
+      }) => void;
+    };
+  }
+  namespace JSX {
+    interface IntrinsicElements {
+      'typebot-standard': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement> & { style?: React.CSSProperties }, HTMLElement>;
+    }
+  }
+}
+
 export default function Chat() {
   const [, navigate] = useLocation();
   const searchString = useSearch();
   const [cpfData, setCpfData] = useState<CPFData | null>(null);
   const [cartItem, setCartItem] = useState<CartItem | null>(null);
-  
-  // Extrair parâmetros UTM da URL
-  const urlParams = new URLSearchParams(searchString);
-  const cpfParam = urlParams.get("cpf") || "";
-  const iphoneParam = urlParams.get("iphone") || "";
-  const parcelaParam = urlParams.get("parcela") || "";
+  const typebotInitialized = useRef(false);
 
   useEffect(() => {
     const savedCpfData = localStorage.getItem("cpfData");
@@ -39,6 +50,28 @@ export default function Chat() {
     if (savedCartItem) {
       setCartItem(JSON.parse(savedCartItem));
     }
+  }, []);
+
+  // Inicializar Typebot
+  useEffect(() => {
+    if (typebotInitialized.current) return;
+    
+    const script = document.createElement("script");
+    script.type = "module";
+    script.innerHTML = `
+      import Typebot from 'https://cdn.jsdelivr.net/npm/@typebot.io/js@0/dist/web.js';
+      
+      Typebot.initStandard({
+        typebot: "magalu-mg410sp",
+        apiHost: "https://viewer-production-6cdc.up.railway.app",
+      });
+    `;
+    document.body.appendChild(script);
+    typebotInitialized.current = true;
+
+    return () => {
+      // Cleanup se necessário
+    };
   }, []);
 
   return (
@@ -79,46 +112,13 @@ export default function Chat() {
         </div>
       )}
 
-      {/* Chat Container - Placeholder para Typebot */}
-      <div className="flex-1 flex items-center justify-center p-4">
-        <div className="text-center">
-          <div className="w-20 h-20 bg-[#0086FF] rounded-full flex items-center justify-center mx-auto mb-4">
-            <MessageCircle className="w-10 h-10 text-white" />
-          </div>
-          <h2 className="text-xl font-bold text-gray-800 mb-2">
-            Chat de Atendimento
-          </h2>
-          <p className="text-gray-600 mb-4">
-            Espaço reservado para integração do Typebot
-          </p>
-          
-          {/* Exibir parâmetros UTM recebidos */}
-          {(cpfParam || iphoneParam || parcelaParam) && (
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4 max-w-sm mx-auto mb-4">
-              <p className="text-sm font-semibold text-green-800 mb-2">
-                Parâmetros recebidos via URL:
-              </p>
-              <div className="text-left text-xs text-green-700 space-y-1">
-                {cpfParam && <p><strong>CPF:</strong> {cpfParam}</p>}
-                {iphoneParam && <p><strong>iPhone:</strong> {iphoneParam}</p>}
-                {parcelaParam && <p><strong>Parcelas:</strong> {parcelaParam}x</p>}
-              </div>
-            </div>
-          )}
-          
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 max-w-sm mx-auto">
-            <p className="text-sm text-yellow-800">
-              <strong>Nota:</strong> O Typebot será integrado aqui para o atendimento automatizado.
-            </p>
-            <p className="text-xs text-yellow-700 mt-2">
-              Use no Typebot:<br/>
-              <code className="bg-yellow-100 px-1 rounded">urlParams.get('cpf')</code><br/>
-              <code className="bg-yellow-100 px-1 rounded">urlParams.get('iphone')</code><br/>
-              <code className="bg-yellow-100 px-1 rounded">urlParams.get('parcela')</code>
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* Typebot Container */}
+      <div 
+        className="flex-1 flex flex-col"
+        dangerouslySetInnerHTML={{ 
+          __html: '<typebot-standard style="width: 100%; height: 600px;"></typebot-standard>' 
+        }}
+      />
 
       {/* Footer */}
       <div className="bg-white border-t border-gray-200 px-4 py-3">
