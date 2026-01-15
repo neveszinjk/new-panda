@@ -281,20 +281,7 @@ export default function Payment() {
       <div className="max-w-lg mx-auto p-4">
         {/* Card Principal */}
         <div className="bg-white rounded-xl shadow-lg p-5 mb-4">
-          {/* Header do Pagamento */}
-          <div className="flex justify-between items-center mb-4 pb-4 border-b border-gray-200">
-            <div>
-              <h2 className="text-lg font-bold text-[#0086FF]">Pagamento PIX</h2>
-              <p className="text-xs text-gray-500">Magazine Luiza</p>
-            </div>
-            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-              paymentStatus === "paid" 
-                ? "bg-green-500 text-white" 
-                : "bg-[#0086FF] text-white"
-            }`}>
-              {paymentStatus === "paid" ? "Pago ✓" : "Aguardando"}
-            </span>
-          </div>
+
 
           {/* Mensagens de Erro/Sucesso */}
           {errorMessage && (
@@ -338,18 +325,7 @@ export default function Payment() {
             </div>
           </div>
 
-          {/* Aviso */}
-          <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg mb-4">
-            <div className="flex items-start gap-2">
-              <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-yellow-800 text-sm">IMPORTANTE:</p>
-                <p className="text-xs text-yellow-700 mt-1">
-                  Após o pagamento da entrada, você receberá a confirmação do seu parcelamento e as instruções para retirada do aparelho.
-                </p>
-              </div>
-            </div>
-          </div>
+
 
           {/* QR Code */}
           <div className="border-2 border-dashed border-[#0086FF] rounded-xl p-5 text-center mb-4 bg-gray-50">
@@ -377,7 +353,7 @@ export default function Payment() {
           <button
             onClick={copiarPix}
             disabled={!pixCode}
-            className={`w-full py-4 rounded-lg font-bold text-white flex items-center justify-center gap-2 mb-3 transition-all ${
+            className={`w-full py-4 rounded-lg font-bold text-white flex items-center justify-center gap-2 mb-4 transition-all ${
               copied 
                 ? "bg-green-500" 
                 : "magalu-header hover:opacity-90"
@@ -395,6 +371,19 @@ export default function Payment() {
               </>
             )}
           </button>
+
+          {/* Aviso */}
+          <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg mb-4">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-yellow-800 text-sm">IMPORTANTE:</p>
+                <p className="text-xs text-yellow-700 mt-1">
+                  Após o pagamento da entrada, você receberá a confirmação do seu parcelamento e as instruções para recebimento do aparelho.
+                </p>
+              </div>
+            </div>
+          </div>
 
           {/* Status de Verificação */}
           <div className="text-center text-sm text-gray-500 mb-3">
