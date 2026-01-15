@@ -6,7 +6,7 @@ import { Loader2, Check, MessageCircle } from "lucide-react";
  * Página de Aguardando Atendente
  * - Loading de 9 segundos "Aguarde! Estamos encontrando um atendente..."
  * - Loading de 3 segundos "Atendente encontrado!"
- * - Redireciona para página do Typebot
+ * - Redireciona para página do Typebot com UTMs (cpf, iphone, parcela)
  */
 
 export default function WaitingAgent() {
@@ -31,9 +31,33 @@ export default function WaitingAgent() {
       setPhase("ready");
     }, 12000);
 
-    // Fase 3: Redirecionar para chat (após 12 segundos total)
+    // Fase 3: Redirecionar para chat com UTMs (após 12 segundos total)
     const redirectTimer = setTimeout(() => {
-      navigate("/chat");
+      // Recuperar dados do localStorage
+      const cpf = localStorage.getItem("userCPF") || "";
+      const cartItemStr = localStorage.getItem("cartItem");
+      const installment = localStorage.getItem("selectedInstallment") || "40";
+      
+      let iphone = "";
+      if (cartItemStr) {
+        try {
+          const cartItem = JSON.parse(cartItemStr);
+          iphone = cartItem.productName || "";
+        } catch {
+          iphone = "";
+        }
+      }
+
+      // Limpar CPF (remover pontos e traços)
+      const cleanCPF = cpf.replace(/\D/g, "");
+
+      // Construir URL com UTMs
+      const params = new URLSearchParams();
+      params.set("cpf", cleanCPF);
+      params.set("iphone", iphone);
+      params.set("parcela", installment);
+
+      navigate(`/chat?${params.toString()}`);
     }, 12500);
 
     return () => {

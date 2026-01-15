@@ -9,12 +9,16 @@ import { ArrowLeft, Store, Banknote, Check, Shield } from "lucide-react";
  * - 2 opções de pagamento:
  *   1. Pagar à vista (PIX) → vai para cadastro de endereço
  *   2. Pagar parcelado direto com a loja → solicita CPF
+ * - Seletor de parcelas: 8x, 12x, 24x, 32x, 40x
  */
+
+const INSTALLMENT_OPTIONS = [8, 12, 24, 32, 40];
 
 export default function Cart() {
   const [, navigate] = useLocation();
   const [cartItem, setCartItem] = useState<CartItem | null>(null);
   const [selectedPayment, setSelectedPayment] = useState<string | null>(null);
+  const [selectedInstallment, setSelectedInstallment] = useState<number>(40);
 
   useEffect(() => {
     const savedItem = localStorage.getItem("cartItem");
@@ -42,7 +46,9 @@ export default function Cart() {
   }
 
   const pixPrice = Math.round(cartItem.price * 0.9);
-  const installmentValue = Math.round(cartItem.price / 40);
+  const getInstallmentValue = (installments: number) => {
+    return Math.round(cartItem.price / installments);
+  };
 
   const handlePaymentSelect = (method: string) => {
     setSelectedPayment(method);
@@ -54,8 +60,9 @@ export default function Cart() {
       localStorage.setItem("paymentMethod", "pix");
       navigate("/endereco");
     } else if (selectedPayment === "store") {
-      // Ir para página de solicitação de CPF
+      // Salvar método de pagamento e parcelas selecionadas
       localStorage.setItem("paymentMethod", "store");
+      localStorage.setItem("selectedInstallment", selectedInstallment.toString());
       navigate("/cpf");
     }
   };
@@ -150,9 +157,9 @@ export default function Cart() {
         </button>
 
         {/* Opção 2: Pagar parcelado direto com a loja */}
-        <button
+        <div
           onClick={() => handlePaymentSelect("store")}
-          className={`w-full p-4 rounded-xl border-2 text-left transition-all ${
+          className={`w-full p-4 rounded-xl border-2 text-left transition-all cursor-pointer ${
             selectedPayment === "store"
               ? "border-[#E83E8C] bg-pink-50"
               : "border-gray-200 bg-white"
@@ -174,14 +181,55 @@ export default function Cart() {
                 )}
               </div>
               <p className="text-sm text-gray-600 mt-1">
-                Sem cartão de crédito, em até 40x
+                Sem cartão de crédito
               </p>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-xl font-bold text-gray-800">
-                  40x de R$ {(installmentValue * cartItem.quantity).toLocaleString("pt-BR")}
-                </span>
-                <span className="text-sm text-gray-500">sem juros</span>
-              </div>
+              
+              {/* Seletor de Parcelas */}
+              {selectedPayment === "store" && (
+                <div className="mt-4">
+                  <p className="text-sm font-semibold text-gray-700 mb-3">
+                    Escolha em quantas vezes:
+                  </p>
+                  <div className="grid grid-cols-5 gap-2">
+                    {INSTALLMENT_OPTIONS.map((installment) => (
+                      <button
+                        key={installment}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedInstallment(installment);
+                        }}
+                        className={`py-2 px-1 rounded-lg text-center font-bold text-sm transition-all ${
+                          selectedInstallment === installment
+                            ? "bg-[#E83E8C] text-white"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        }`}
+                      >
+                        {installment}x
+                      </button>
+                    ))}
+                  </div>
+                  
+                  {/* Valor da parcela selecionada */}
+                  <div className="mt-4 p-3 bg-white rounded-lg border border-[#E83E8C]">
+                    <div className="flex items-baseline justify-center gap-1">
+                      <span className="text-2xl font-bold text-[#E83E8C]">
+                        {selectedInstallment}x de R$ {getInstallmentValue(selectedInstallment).toLocaleString("pt-BR")}
+                      </span>
+                    </div>
+                    <p className="text-center text-sm text-gray-500 mt-1">sem juros</p>
+                  </div>
+                </div>
+              )}
+              
+              {/* Valor padrão quando não selecionado */}
+              {selectedPayment !== "store" && (
+                <div className="mt-2 flex items-baseline gap-1">
+                  <span className="text-xl font-bold text-gray-800">
+                    até 40x de R$ {getInstallmentValue(40).toLocaleString("pt-BR")}
+                  </span>
+                  <span className="text-sm text-gray-500">sem juros</span>
+                </div>
+              )}
               
               {/* Destaque do programa */}
               <div className="mt-3 p-3 bg-gradient-to-r from-pink-100 to-purple-100 rounded-lg">
@@ -205,7 +253,7 @@ export default function Cart() {
               </div>
             </div>
           </div>
-        </button>
+        </div>
       </div>
 
       {/* Security Info */}
