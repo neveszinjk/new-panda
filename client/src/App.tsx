@@ -14,6 +14,7 @@ import CreditAnalysis from "./pages/CreditAnalysis";
 import Result from "./pages/Result";
 import WaitingAgent from "./pages/WaitingAgent";
 import Chat from "./pages/Chat";
+import Payment from "./pages/Payment";
 
 function Router() {
   return (
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/resultado" component={Result} />
       <Route path="/aguardando" component={WaitingAgent} />
       <Route path="/chat" component={Chat} />
+      <Route path="/pagamento" component={Payment} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
