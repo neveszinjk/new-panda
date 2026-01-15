@@ -1,7 +1,8 @@
-import { useEffect, useState, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ArrowLeft, Shield, Clock, Copy, Check, Loader2, AlertTriangle } from "lucide-react";
 import { useLocation, useSearch } from "wouter";
 import { CartItem } from "@/types";
+import { trpc } from "@/lib/trpc";
 
 /**
  * Página de Pagamento PIX - Integração com Duttyfy e UTMify
@@ -100,6 +101,29 @@ export default function Payment() {
     }
   }, []);
 
+  // Mutation para gerar PIX
+  const generatePixMutation = trpc.payment.generatePix.useMutation({
+    onSuccess: (data) => {
+      console.log('[Pagamento] PIX gerado com sucesso:', data);
+      setPixCode(data.pixCode);
+      setTransactionId(data.transactionId);
+      
+      // Gerar QR Code
+      generateQRCode(data.pixCode);
+      
+      // Iniciar verificação automática
+      verificacaoInterval.current = setInterval(verificarPagamento, 5000);
+      
+      setLoading(false);
+    },
+    onError: (error) => {
+      console.error('[Pagamento] Erro:', error);
+      setErrorMessage(error.message || 'Erro ao gerar PIX');
+      setPaymentStatus("error");
+      setLoading(false);
+    },
+  });
+
   // Iniciar pagamento
   useEffect(() => {
     const iniciarPagamento = async () => {
@@ -109,64 +133,36 @@ export default function Payment() {
         const utms = capturarUTMs();
         const savedCpfData = localStorage.getItem("cpfData");
         const cpfInfo = savedCpfData ? JSON.parse(savedCpfData) : {};
+        const savedCartItem = localStorage.getItem("cartItem");
+        const cartInfo = savedCartItem ? JSON.parse(savedCartItem) : {};
         
-        // Preparar dados para a API Duttyfy
-        const paymentData = {
-          amount: ENTRADA_VALOR * 100, // Em centavos
-          customer: {
-            name: cpfInfo.nome || "Cliente",
-            document: cpfInfo.cpf || urlParams.get("cpf") || "",
-            email: `${(cpfInfo.cpf || "cliente").replace(/\D/g, "")}@magalu.com.br`,
-          },
-          description: `Entrada iPhone - Parcelamento ${parcela}x`,
-          externalReference: `magalu_${Date.now()}`,
-          utms: utms
-        };
+        const cpf = cpfInfo.cpf || urlParams.get("cpf") || "";
+        const nome = cpfInfo.nome || "Cliente";
+        const email = `${cpf.replace(/\D/g, "")}@magalu.com.br`;
+        const productName = cartInfo.displayName || urlParams.get("iphone") || "iPhone";
 
-        console.log('[Pagamento] Dados:', paymentData);
+        console.log('[Pagamento] Dados:', { cpf, nome, email, productName });
 
-        // Chamar API Duttyfy via proxy ou diretamente
-        // Por enquanto, vamos simular a resposta para teste
-        // Em produção, você deve configurar o backend para fazer a chamada
-        
-        const response = await fetch('https://api.duttyfy.com/v1/pix/qrcode', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer sk_live_duttyfy_key_here', // Substituir pela chave real
+        // Chamar API via tRPC
+        generatePixMutation.mutate({
+          amount: Math.round(ENTRADA_VALOR * 100), // Em centavos
+          cpf,
+          customerName: nome,
+          customerEmail: email,
+          productName: `Entrada ${productName} - Parcelamento ${parcela}x`,
+          utms: {
+            utm_source: utms.utm_source,
+            utm_medium: utms.utm_medium,
+            utm_campaign: utms.utm_campaign,
+            utm_content: utms.utm_content,
+            utm_term: utms.utm_term,
+            xcod: utms.xcod,
+            sck: utms.sck,
+            fbclid: utms.fbclid,
+            gclid: utms.gclid,
+            src: utms.src,
           },
-          body: JSON.stringify(paymentData)
-        }).catch(() => {
-          // Fallback: gerar PIX simulado para teste
-          return {
-            ok: true,
-            json: async () => ({
-              success: true,
-              pixCode: `00020126580014br.gov.bcb.pix0136${Date.now()}@magalu.com.br5204000053039865802BR5925MAGAZINE LUIZA SA6009SAO PAULO62070503***6304`,
-              qrCodeBase64: "",
-              transactionId: `txn_${Date.now()}`
-            })
-          };
         });
-
-        const data: PaymentResponse = await response.json();
-        console.log('[Pagamento] Resposta:', data);
-
-        if (data.success && data.pixCode) {
-          setPixCode(data.pixCode);
-          setQrCodeBase64(data.qrCodeBase64 || "");
-          setTransactionId(data.transactionId || "");
-          
-          // Gerar QR Code
-          generateQRCode(data.pixCode);
-          
-          // Iniciar verificação automática
-          verificacaoInterval.current = setInterval(verificarPagamento, 5000);
-          
-          setLoading(false);
-        } else {
-          throw new Error(data.error || 'Erro ao gerar PIX');
-        }
       } catch (error) {
         console.error('[Pagamento] Erro:', error);
         setErrorMessage(error instanceof Error ? error.message : 'Erro ao gerar PIX');

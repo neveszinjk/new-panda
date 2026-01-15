@@ -15,8 +15,8 @@ import Result from "./pages/Result";
 import WaitingAgent from "./pages/WaitingAgent";
 import Chat from "./pages/Chat";
 import Payment from "./pages/Payment";
-
 function Router() {
+  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path="/" component={Landing} />
